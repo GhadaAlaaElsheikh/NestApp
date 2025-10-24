@@ -1,4 +1,5 @@
 import { CreateOptions, DeleteResult, FlattenMaps, HydratedDocument, Model, MongooseUpdateQueryOptions, PopulateOptions, ProjectionType, QueryOptions, RootFilterQuery, Types, UpdateQuery, UpdateWriteOpResult } from "mongoose";
+import { number } from "zod";
  
 
  export type Lean<T> = FlattenMaps<T>
@@ -133,7 +134,14 @@ async paginate({
   options?: QueryOptions<TDocument> | undefined;
   page?:number | 'all';
   size?:number;
-}):Promise<HydratedDocument<TDocument>[] | Lean<TDocument>[] | any>{
+}):Promise<{
+    docsCount?:number,
+    limit?:number,
+    pages?:number,
+    currentPage?:number| undefined ,
+    result: TDocument[] | Lean<TDocument>[]
+  }>{
+   
   let docsCount:number |undefined = undefined;
   let pages: number |undefined = undefined;
   if(page !== "all"){
@@ -149,8 +157,8 @@ async paginate({
     docsCount,
     limit:options.limit,
     pages,
-    currentPage:page,
-    result
+    currentPage:page !=="all"? page : undefined,
+    result,
   }
 } 
    async findOneAndUpdate({
@@ -163,6 +171,14 @@ async paginate({
   options?: QueryOptions<TDocument> | null
 
  }):Promise<HydratedDocument<TDocument> | Lean<TDocument> | null>{
+    if (Array.isArray(update)) {
+    update.push({
+      $set: {
+        __v: { $add: ["$__v", 1] },
+      },
+    });
+    return await this.model.findOneAndUpdate(filter || {}, update, options);
+  }
   return this.model.findOneAndUpdate(
   filter || {},
      {
@@ -171,6 +187,17 @@ async paginate({
       },
       options
     )
+ }
+    async findOneAndDelete({
+  filter,
+   
+ }:{
+  filter? : RootFilterQuery<TRawDocument>;
+ 
+
+ }):Promise<HydratedDocument<TDocument> | Lean<TDocument> | null>{
+  return this.model.findOneAndDelete(filter || {})
+     
  }
  async findByIdAndUpdate({
   id,

@@ -1,20 +1,18 @@
 import {  
   Body,
   Controller,
-   Get,
+    
        HttpCode,
-       HttpException,
+   
        HttpStatus,
        Patch,
        Post,
-       Query,
-       UsePipes,
-       ValidationPipe,
+     
        } from "@nestjs/common";
   
 import { AuthenticationService } from "./auth.service";
 import { ConfirmEmailDto, LoginBodyDto, ResendConfirmEmailDto, SignupBodyDto } from "./dto/auth.dto";
-import { LoginCredentialsRespone } from "src/common";
+import { IResponse, LoginCredentialsRespone, successResponse } from "src/common";
 import { LoginResponse } from "./entities/auth.entity";
  
   
@@ -26,45 +24,41 @@ constructor(private readonly authenticationService:AuthenticationService){}
 async signup(
   @Body()
    body:SignupBodyDto,
-  ):Promise<{
- message:string
-}>{
- 
- console.log({ body});
+  ):Promise<IResponse >{
+ console.log({body});
  
   await this.authenticationService.signup(body)
-return {message:'done'}
+return successResponse()
 }
 
 @Post('resend-confirm-email')
 async resendConfirmEmail(
   @Body()
    body: ResendConfirmEmailDto,
-  ):Promise<{
- message:string
-}>{
+  ):Promise<IResponse>{
  
   await this.authenticationService.resendConfirmEmail(body)
-return {message:'done'}
+return successResponse()
 }
 
 @Patch('confirm-email')
 async ConfirmEmail(
   @Body()
    body: ConfirmEmailDto,
-  ):Promise<{
- message:string
-}>{
+  ):Promise< IResponse>{
  
   await this.authenticationService.ConfirmEmail(body)
-return {message:'done'}
+return successResponse()
 }
    @HttpCode(HttpStatus.OK)
   @Post("login")
   async login(
     @Body() body: LoginBodyDto
-  ):Promise<LoginResponse> {
+  ):Promise<IResponse<LoginResponse>> {
     const credentials = await this.authenticationService.login(body);
-    return { message:"done", data:{credentials} };
+    return successResponse<LoginResponse>({
+      message:"done",
+      data:{credentials},
+    });
   }
 }

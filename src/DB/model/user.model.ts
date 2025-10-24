@@ -2,7 +2,8 @@ import { MongooseModule, Prop, Schema, SchemaFactory, Virtual } from "@nestjs/mo
 import { HydratedDocument } from "mongoose";
 import { GenderEnum, languageEnum, ProviderEnum, RoleEnum } from "src/common/enums";
 import { OtpDocument } from "./otp.model";
-import { generateHash } from "src/common";
+import { generateHash, IUser } from "src/common";
+import { string } from "zod";
  
 
 
@@ -12,7 +13,7 @@ import { generateHash } from "src/common";
   toObject:{virtuals:true},
   toJSON:{virtuals:true}
 })
-export class User{
+export class User implements IUser{
   @Prop({
     type: String,
     required:true,
@@ -105,7 +106,10 @@ otp:OtpDocument[]
   })
   preferredLanguage: languageEnum
 
+  @Prop({type:String})
+profilePicture: string;
 }
+ 
 
 export type UserDocument = HydratedDocument<User>
 const userSchema = SchemaFactory.createForClass(User)

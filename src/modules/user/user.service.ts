@@ -1,17 +1,23 @@
 import { Injectable } from "@nestjs/common";
-import { IUser } from "src/common";
+import { IUser, S3Service, StorageEnum } from "src/common";
+import { UserDocument } from "src/DB";
  
 
 @Injectable()
 export class UserService{
-  constructor(){}
+  constructor(
+    private readonly s3Service: S3Service
+  ){}
+ 
+async  profileImage(file:Express.Multer.File, user:UserDocument): Promise<UserDocument>{
+user.profilePicture = await this.s3Service.uploadFile({
+  file,
+  storageApproach:StorageEnum.disk, 
+  path:`user/${user._id.toString()},
+  `},
 
-  allUsers():IUser[]{
-    return [{
-      id:2
-      ,username:"def",
-      email:"lksmv",
-      password:"jnsdlk"
-    }]
-  }
+)
+  await user.save()
+  return user
+}
 }
